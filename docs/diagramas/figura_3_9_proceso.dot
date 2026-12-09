@@ -1,0 +1,58 @@
+digraph G {
+  rankdir=TB; fontname="Arial"; nodesep=0.35; ranksep=0.16; pad=0.2; newrank=true;
+  node [fontname="Arial", fontsize=17, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#444444", margin="0.14,0.05"];
+  edge [fontname="Arial", fontsize=15, color="#555555"];
+
+  ini [label="INICIO · Autorización y alcance del proyecto", shape=ellipse, fillcolor="#E8EEF7"];
+
+  a1 [label="1. Análisis de la base de datos heredada\n(Aspel / Firebird 2.5) · Semanas 1-2"];
+  a2 [label="2. Configuración del entorno de desarrollo\n(Python, Firebird, ODBC) · Semanas 1 y 3"];
+  a3 [label="3. Desarrollo del módulo OCR\n(OpenCV + EasyOCR) · Semanas 3-4"];
+  d1 [label="¿El texto extraído\nes legible?", shape=diamond, fillcolor="#FFF2CC"];
+  a4 [label="4. Puente de validación contra el catálogo\n(similitud difusa + SQL LIKE) · Semana 4"];
+  d2 [label="¿Las claves coinciden\ncon el catálogo?", shape=diamond, fillcolor="#FFF2CC"];
+  a5 [label="5. Generador de documentos Word\nSemana 1 (prototipo) y 4 (integración)"];
+
+  subgraph cluster_dms {
+    label="6. Implementación del Sistema de Gestión Documental · Semanas 5-10"; fontsize=15;
+    style="rounded,dashed"; color="#7F7F7F";
+    s1 [label="Diseño de arquitectura\ny taxonomía · Sem. 5", fillcolor="#DDEBF7"];
+    s2 [label="Infraestructura: PostgreSQL,\nElasticsearch, almacén · Sem. 6", fillcolor="#DDEBF7"];
+    d3 [label="¿Servicios\nverificados?", shape=diamond, fillcolor="#FFF2CC"];
+    s3 [label="Ingestión y almacenamiento\nSem. 7", fillcolor="#DDEBF7"];
+    s4 [label="Motor de búsqueda\nSem. 8", fillcolor="#DDEBF7"];
+    s5 [label="API REST e interfaz web\nSem. 9", fillcolor="#DDEBF7"];
+    s6 [label="Seguridad, auditoría\ny respaldos · Sem. 10", fillcolor="#DDEBF7"];
+  }
+
+  a7 [label="7. Integración de módulos y servicio de WhatsApp\nSemanas 11-12"];
+  p1 [label="Pruebas con históricos de pedidos reales\nSemanas 13-14"];
+  d4 [label="¿Se alcanza la precisión\nesperada?", shape=diamond, fillcolor="#FFF2CC"];
+  a8 [label="Manuales y capacitación del personal\nSemana 15"];
+  fin [label="FIN · Entrega del sistema funcional", shape=ellipse, fillcolor="#E8EEF7"];
+
+  aj1 [label="Ajustar\npreprocesamiento", fillcolor="#F8CBAD"];
+  aj2 [label="Ajustar reglas\ny umbrales", fillcolor="#F8CBAD"];
+  aj3 [label="Corregir\nconfiguración", fillcolor="#F8CBAD"];
+  aj4 [label="Calibrar umbrales y\npreprocesamiento", fillcolor="#F8CBAD"];
+
+  ini -> a1 -> a2 -> a3 -> d1;
+  d1 -> a4 [label="Sí"];
+  d1 -> aj1 [label="No"]; aj1 -> a3;
+  a4 -> d2;
+  d2 -> a5 [label="Sí"];
+  d2 -> aj2 [label="No"]; aj2 -> a4;
+  a5 -> s1 -> s2 -> d3;
+  d3 -> s3 [label="Sí"];
+  d3 -> aj3 [label="No"]; aj3 -> s2;
+  s3 -> s4; s4 -> s5; s5 -> s6; s6 -> a7; a7 -> p1 -> d4;
+  d4 -> a8 [label="Sí"];
+  d4 -> aj4 [label="No"]; aj4 -> a7;
+  a8 -> fin;
+  {rank=same; s3; s4}
+  {rank=same; s5; s6}
+  {rank=same; d1; aj1}
+  {rank=same; d2; aj2}
+  {rank=same; d3; aj3}
+  {rank=same; d4; aj4}
+}

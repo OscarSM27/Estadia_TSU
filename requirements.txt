@@ -1,0 +1,16 @@
+opencv-python
+easyocr
+python-docx
+rapidfuzz
+pyodbc
+psycopg2-binary
+elasticsearch>=8,<10
+fastapi
+uvicorn[standard]
+python-multipart
+watchdog
+pypdf
+python-dotenv
+pillow
+matplotlib
+numpy

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Gestor Documental</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+ body{font-family:Arial,sans-serif;max-width:960px;margin:24px auto;padding:0 16px;color:#222}
+ h1{font-size:1.3rem} fieldset{margin:12px 0;border:1px solid #ccc;border-radius:6px}
+ input,select,button{padding:6px;margin:3px} button{cursor:pointer}
+ .res{border-bottom:1px solid #eee;padding:8px 0} .cat{background:#e8eef7;border-radius:4px;padding:1px 6px;font-size:.8rem}
+ mark{background:#fff3a3} small{color:#666}
+</style></head><body>
+<h1>Gestor Documental</h1>
+<fieldset><legend>Acceso</legend>
+ <input id="key" type="password" placeholder="API key" size="30"></fieldset>
+<fieldset><legend>Pedidos de WhatsApp</legend>
+ <button onclick="pedidos()">Ver últimos pedidos</button> <small>Verde = listo · Amarillo = requiere revisión · Rojo = error</small>
+ <div id="pedidos"></div></fieldset>
+<fieldset><legend>Buscar</legend>
+ <input id="q" placeholder="palabras clave" size="34" onkeydown="if(event.key==='Enter')buscar()">
+ <select id="fcat"><option value="">Todas las categorías</option></select>
+ <button onclick="buscar()">Buscar</button><div id="resultados"></div></fieldset>
+<fieldset><legend>Cargar documento</legend>
+ <input id="file" type="file"> <select id="cat"></select>
+ <input id="titulo" placeholder="Título (opcional)">
+ <input id="meta" placeholder='Metadatos JSON, ej. {"producto":"X","fecha_vencimiento":"2027-01-31"}' size="55">
+ <button onclick="cargar()">Subir</button> <span id="msg"></span></fieldset>
+<script>
+const H=()=>({'X-API-Key':document.getElementById('key').value});
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function cats(){const r=await fetch('/categorias');const c=await r.json();
+ for(const k in c){for(const id of['cat','fcat'])document.getElementById(id).add(new Option(c[k].nombre,k))}}
+async function buscar(){
+ const p=new URLSearchParams({q:q.value,categoria:fcat.value});
+ const r=await fetch('/buscar?'+p,{headers:H()});const box=document.getElementById('resultados');
+ if(!r.ok){box.textContent='Error '+r.status;return}
+ const d=await r.json();box.innerHTML=d.length?d.map(x=>`<div class="res"><span class="cat">${esc(x.categoria)}</span>
+  <b>${esc(x.titulo)}</b> <small>v${x.version} · ${esc(x.nombre_archivo)}</small>
+  <a href="#" onclick="bajar(${x.id},'${esc(x.nombre_archivo)}');return false">descargar</a>
+  <div><small>${(x.fragmentos||[]).map(f=>esc(f).replace(/&lt;em&gt;/g,'<mark>').replace(/&lt;\/em&gt;/g,'</mark>')).join(' … ')}</small></div></div>`).join(''):'Sin resultados';}
+async function pedidos(){
+ const box=document.getElementById('pedidos');const r=await fetch('/pedidos?limite=30',{headers:H()});
+ if(!r.ok){box.textContent='Error '+r.status;return}
+ const d=await r.json();const col={procesado:'#d9f2d0',requiere_revision:'#fff2cc',error:'#f8cbad'};
+ box.innerHTML=d.length?'<table style="border-collapse:collapse;width:100%;font-size:.85rem">'+d.map(p=>`<tr style="background:${col[p.estado]||'#fff'}">
+  <td style="padding:4px">${esc(p.folio)}</td><td>${esc(p.remitente)}</td><td>${esc(p.estado)}</td>
+  <td>${p.total_items} líneas (ok ${p.items_ok}, revisar ${p.items_revisar}, sin clave ${p.items_sin_match})</td>
+  <td>${p.documento_docx?`<a href="#" onclick="bajar(${p.documento_docx},'${esc(p.folio)}.docx');return false">Word</a>`:''}
+      ${p.documento_imagen?`<a href="#" onclick="bajar(${p.documento_imagen},'${esc(p.folio)}.jpg');return false">imagen</a>`:''}</td></tr>`).join('')+'</table>':'Sin pedidos';}
+async function bajar(id,n){const r=await fetch(`/documentos/${id}/descargar`,{headers:H()});
+ if(!r.ok){alert('Error '+r.status);return}const a=document.createElement('a');
+ a.href=URL.createObjectURL(await r.blob());a.download=n;a.click();}
+async function cargar(){
+ const f=new FormData();f.append('archivo',file.files[0]);f.append('categoria',cat.value);
+ f.append('titulo',titulo.value);f.append('metadatos',meta.value||'{}');
+ const r=await fetch('/documentos',{method:'POST',headers:H(),body:f});const j=await r.json();
+ msg.textContent=r.ok?(j.duplicado?'Ya existía (duplicado)':'Cargado, id '+j.id):(j.detail||'Error');}
+cats();
+</script></body></html>

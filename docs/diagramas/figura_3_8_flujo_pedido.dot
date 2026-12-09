@@ -1,0 +1,38 @@
+digraph G {
+  rankdir=TB; fontname="Arial"; nodesep=0.4; ranksep=0.2; pad=0.2;
+  node [fontname="Arial", fontsize=16, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#444444", margin="0.16,0.08"];
+  edge [fontname="Arial", fontsize=14, color="#555555"];
+
+  ini  [label="Llega una imagen de pedido", shape=ellipse, fillcolor="#E8EEF7"];
+  est  [label="¿El archivo terminó\nde descargarse?", shape=diamond, fillcolor="#FFF2CC"];
+  ocr  [label="Preprocesar y leer texto (OCR)"];
+  txt  [label="¿Se detectó texto\nde productos?", shape=diamond, fillcolor="#FFF2CC"];
+  err  [label="Mover a carpeta «errores»\ny conservar imagen original", fillcolor="#F8CBAD"];
+  par  [label="Separar cada línea en\ncantidad · unidad · producto"];
+  cat  [label="Buscar candidatos en el catálogo\n(consulta de solo lectura a Aspel)", shape=parallelogram, fillcolor="#FCE4D6"];
+  cla  [label="Clasificar cada línea según\nsu similitud con el catálogo", shape=diamond, fillcolor="#FFF2CC"];
+  ok   [label="OK\nclave asignada"];
+  rev  [label="REVISAR\ncoincidencia dudosa", fillcolor="#FFF2CC"];
+  sin  [label="SIN COINCIDENCIA\nsin clave", fillcolor="#F8CBAD"];
+  doc  [label="Generar orden de pedido en Word", fillcolor="#E2EFDA"];
+  arc  [label="Resguardar imagen y Word en el DMS\ny registrar el pedido", shape=parallelogram, fillcolor="#DDEBF7"];
+  req  [label="¿Hay líneas por\nconfirmar?", shape=diamond, fillcolor="#FFF2CC"];
+  hum  [label="Revisión por personal administrativo"];
+  fin  [label="Pedido listo para surtir", shape=ellipse, fillcolor="#E8EEF7"];
+
+  ini -> est;
+  est -> est [label="No: esperar", constraint=false];
+  est -> ocr [label="Sí"];
+  ocr -> txt;
+  txt -> err [label="No"];
+  txt -> par [label="Sí"];
+  par -> cat -> cla;
+  cla -> ok  [label="alta"];
+  cla -> rev [label="media"];
+  cla -> sin [label="baja"];
+  ok -> doc; rev -> doc; sin -> doc;
+  doc -> arc -> req;
+  req -> hum [label="Sí"];
+  req -> fin [label="No"];
+  hum -> fin;
+}

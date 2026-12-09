@@ -1,0 +1,38 @@
+digraph G {
+  rankdir=TB; fontname="Arial"; nodesep=0.35; ranksep=0.4; pad=0.2;
+  node [fontname="Arial", fontsize=17, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#444444", margin="0.18,0.10"];
+  edge [fontname="Arial", fontsize=14, color="#555555"];
+
+  cliente [label="Cliente\n(imagen por WhatsApp)", shape=ellipse, fillcolor="#E8EEF7"];
+  usuario [label="Personal administrativo\ny de almacén", shape=ellipse, fillcolor="#E8EEF7"];
+  aspel   [label="Base de datos de Aspel\nAspel CAJA · Firebird 2.5 (CATINVEN)\nsolo lectura", shape=cylinder, fillcolor="#FCE4D6"];
+
+  subgraph cluster_ped {
+    label="Procesamiento de pedidos"; fontsize=17; style="rounded,dashed"; color="#7F7F7F";
+    carpeta [label="Carpeta de entrada\n(WATCH_DIR)", shape=folder, fillcolor="#FFF2CC"];
+    vig     [label="Servicio de\nvigilancia"];
+    ocr     [label="Módulo OCR\nOpenCV + EasyOCR"];
+    parser  [label="Análisis de líneas\n(cantidad · unidad · producto)"];
+    cruce   [label="Cruce con catálogo\n(SQL LIKE + similitud difusa)"];
+    docx    [label="Generador Word\npython-docx", fillcolor="#E2EFDA"];
+  }
+
+  subgraph cluster_dms {
+    label="Gestor documental (DMS)"; fontsize=17; style="rounded,dashed"; color="#7F7F7F";
+    api  [label="API REST e interfaz web\n(FastAPI) · roles"];
+    srv  [label="Servicio documental\ningestión · versiones · auditoría"];
+    alm  [label="Almacén de archivos\n(disco local)", shape=folder, fillcolor="#FFF2CC"];
+    pg   [label="PostgreSQL\nmetadatos · pedidos · bitácora", shape=cylinder, fillcolor="#DDEBF7"];
+    es   [label="Elasticsearch\níndice de búsqueda", shape=cylinder, fillcolor="#DDEBF7"];
+  }
+
+  cliente -> carpeta [label="descarga"];
+  carpeta -> vig -> ocr -> parser -> cruce -> docx;
+  aspel -> cruce [label="consulta", style=dashed];
+  docx -> srv [label="imagen + Word"];
+  usuario -> api [label="carga · búsqueda\ndescarga"];
+  api -> srv;
+  srv -> alm [label="archivos"];
+  srv -> pg  [label="metadatos"];
+  srv -> es  [label="texto"];
+}
